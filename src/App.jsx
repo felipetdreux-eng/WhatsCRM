@@ -13,6 +13,7 @@ import './detail.css';
 import './account.css';
 import './usability.css';
 import './order.css';
+import './chef.css';
 
 const ACTIVE_ACCOUNT = getActiveAccount();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -20,7 +21,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const STATUS_PEDIDO = 'Pedido';
 export const STATUS_ENVIADO = 'Enviado';
 const STATUSES = [
-  { id: STATUS_PEDIDO, className: 'new', title: 'Pedidos' },
+  { id: STATUS_PEDIDO, className: 'new', title: 'A enviar' },
   { id: STATUS_ENVIADO, className: 'sold', title: 'Enviados' },
 ];
 const NAV_ITEMS = [
@@ -219,25 +220,12 @@ export default function App({ demoMode = false, demoAccount = null, demoLeads = 
   const renderOrders = () => (
     <main className="main-content">
       <header className="page-header">
-        <div><h1>Pipeline</h1><p>Marque como enviado quando o pedido sair.</p></div>
+        <div><h1>Pipeline</h1><p className="pipeline-sum"><b>{toSend}</b> a enviar · {currency(filtered.filter(l => l.status === STATUS_PEDIDO).reduce((t, l) => t + Number(l.value || 0), 0))} <span>|</span> <b>{filtered.length - toSend}</b> enviados</p></div>
         <div className="header-actions">
           <label className="search-box"><Search size={17} /><span className="sr-only">Buscar pedidos</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar pedido" aria-label="Buscar pedidos" /></label>
           <button type="button" className="primary-button" onClick={() => setCreating(true)}><Plus size={18} /> Novo pedido</button>
         </div>
       </header>
-
-      <section className="metrics-grid" aria-label="Resumo">
-        {STATUSES.map(status => {
-          const list = filtered.filter(lead => lead.status === status.id);
-          const amount = list.reduce((sum, lead) => sum + Number(lead.value || 0), 0);
-          return (
-            <article className="metric-card" key={status.id}>
-              <div className={`metric-icon ${status.id === STATUS_ENVIADO ? 'success' : 'neutral'}`}>{status.id === STATUS_ENVIADO ? <CheckCircle2 size={18} /> : <ClipboardList size={18} />}</div>
-              <div className="metric-copy"><span>{status.title}</span><strong>{list.length}</strong><small>{currency(amount)}</small></div>
-            </article>
-          );
-        })}
-      </section>
 
       <section className="pipeline-scroll" aria-label="Pedidos">
         <div className="pipeline-board">

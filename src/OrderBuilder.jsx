@@ -7,7 +7,7 @@ import './order.css';
 const normalize = text => String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // Seletor de bairro e produtos. Devolve { items, neighborhood, deliveryFee, value } a cada mudança.
-export default function OrderBuilder({ items, neighborhood, onChange }) {
+export default function OrderBuilder({ items, neighborhood, onChange, hideNeighborhood = false, hideSummary = false }) {
   const [query, setQuery] = useState('');
   const current = cleanItems(items);
   const qtyById = useMemo(() => new Map(current.map(item => [item.productId, item.qty])), [current]);
@@ -36,7 +36,7 @@ export default function OrderBuilder({ items, neighborhood, onChange }) {
 
   return (
     <div className="order-builder full">
-      <label className="order-field">
+      {!hideNeighborhood && <label className="order-field">
         <span>Bairro de entrega</span>
         <select value={neighborhood || ''} onChange={event => emit(current, event.target.value)}>
           <option value="">Escolha o bairro</option>
@@ -48,7 +48,7 @@ export default function OrderBuilder({ items, neighborhood, onChange }) {
             </optgroup>
           ))}
         </select>
-      </label>
+      </label>}
 
       <div className="order-picker">
         <label className="order-search"><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar no cardápio" aria-label="Buscar no cardápio" /></label>
@@ -79,12 +79,12 @@ export default function OrderBuilder({ items, neighborhood, onChange }) {
         </div>
       </div>
 
-      <div className="order-summary" aria-live="polite">
+      {!hideSummary && <div className="order-summary" aria-live="polite">
         <div><span>Itens ({totals.itemCount})</span><b>{currency(totals.subtotal)}</b></div>
         <div><span>Frete{info ? ` · ${info.label}` : ''}</span><b>{neighborhood ? currency(totals.fee) : '—'}</b></div>
         <div className="order-total"><span>Total</span><b>{currency(totals.total)}</b></div>
         {!neighborhood && current.length > 0 && <small>Escolha o bairro pra somar o frete.</small>}
-      </div>
+      </div>}
     </div>
   );
 }

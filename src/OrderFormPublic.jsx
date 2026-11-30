@@ -1,31 +1,33 @@
 import React, { useState } from 'react';
 import { Check, MessageCircle } from 'lucide-react';
 import { supabase } from './supabaseClient';
-import { cleanItems, orderTotals } from './chefData.js';
+import { DELIVERY_ZONES, NEIGHBORHOODS, cleanItems, orderTotals } from './chefData.js';
 import { currency, validBrazilPhone } from './domain.js';
 import OrderBuilder from './OrderBuilder.jsx';
 import './order.css';
-import './authflow.css';
+import './publicform.css';
+
+const EMPTY = { name: '', phone: '', notes: '', dietary: '', items: [], neighborhood: '', deliveryFee: 0, value: 0 };
 
 // Formulário público: o cliente abre o link, escolhe o que vai comprar e manda o pedido.
 // Não precisa de conta. O pedido cai direto no sistema do chef (status "Pedido").
 export default function OrderFormPublic({ workspaceId }) {
-  const [form, setForm] = useState({ name: '', phone: '', notes: '', dietary: '', items: [], neighborhood: '', deliveryFee: 0, value: 0 });
+  const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
-  const totals = orderTotals(cleanItems(form.items), form.neighborhood);
+  const items = cleanItems(form.items);
+  const totals = orderTotals(items, form.neighborhood);
 
   const submit = async event => {
     event.preventDefault();
     if (sending) return;
     setError('');
     if (form.name.trim().length < 2) return setError('Escreva seu nome.');
-    if (!validBrazilPhone(form.phone)) return setError('Escreva um WhatsApp válido com DDD.');
-    if (!form.neighborhood) return setError('Escolha seu bairro.');
-    const items = cleanItems(form.items);
-    if (items.length === 0) return setError('Escolha pelo menos um item.');
+    if (!validBrazilPhone(form.phone)) return setError('Escreva um WhatsApp válido, com DDD.');
+    if (items.length === 0) return setError('Escolha pelo menos um item do cardápio.');
+    if (!form.neighborhood) return setError('Escolha seu bairro de entrega.');
 
     setSending(true);
     try {
@@ -42,9 +44,10 @@ export default function OrderFormPublic({ workspaceId }) {
       });
       if (rpcError) throw rpcError;
       setDone(true);
+      window.scrollTo({ top: 0 });
     } catch (submitError) {
       console.error('place_order failed:', submitError);
-      setError('Não foi possível enviar seu pedido agora. Tente de novo em instantes.');
+      setError('Não foi possível enviar agora. Tente de novo em instantes.');
     } finally {
       setSending(false);
     }
@@ -52,47 +55,66 @@ export default function OrderFormPublic({ workspaceId }) {
 
   if (done) {
     return (
-      <div className="public-form-wrap">
-        <div className="public-form-card public-form-done">
-          <div className="public-done-mark"><Check size={28} /></div>
+      <div className="pf-page">
+        <div className="pf-card pf-done">
+          <div className="pf-done-mark"><Check size={30} strokeWidth={3} /></div>
           <h1>Pedido enviado!</h1>
-          <p>Recebemos seu pedido. Em breve entramos em contato pelo WhatsApp pra confirmar.</p>
-          <button type="button" className="primary-button" onClick={() => { setForm({ name: '', phone: '', notes: '', dietary: '', items: [], neighborhood: '', deliveryFee: 0, value: 0 }); setDone(false); }}>Fazer outro pedido</button>
+          <p>Recebemos seu pedido. Vamos chamar você no WhatsApp para confirmar.</p>
+          <button type="button" className="pf-secondary" onClick={() => { setForm(EMPTY); setDone(false); }}>Fazer outro pedido</button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="public-form-wrap">
-      <div className="public-form-card">
-        <header className="public-form-head">
-          <div className="auth-brand-mark"><MessageCircle size={22} strokeWidth={2.4} /></div>
+    <div className="pf-page">
+      <form className="pf-card" onSubmit={submit} noValidate>
+        <header className="pf-head">
+          <span className="pf-logo"><MessageCircle size={20} strokeWidth={2.4} /></span>
           <div>
             <h1>Faça seu pedido</h1>
-            <p>Escolha os itens e seu bairro. O frete entra no total.</p>
+            <p>Cardápio Noël &amp; Réveillon</p>
           </div>
         </header>
 
-        <form className="public-form" onSubmit={submit}>
-          <label className="order-field"><span>Seu nome</span><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Nome completo" /></label>
-          <label className="order-field"><span>Seu WhatsApp</span><input inputMode="tel" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="21999999999" /></label>
+        <section className="pf-step">
+          <h2><b>1</b> Seus dados</h2>
+          <label><span>Nome</span><input autoComplete="name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Seu nome completo" /></label>
+          <label><span>WhatsApp</span><input inputMode="tel" autoComplete="tel" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="(21) 99999-9999" /></label>
+        </section>
 
-          <OrderBuilder items={form.items} neighborhood={form.neighborhood} onChange={next => setForm({ ...form, ...next })} />
+        <section className="pf-step">
+          <h2><b>2</b> Escolha os itens</h2>
+          <OrderBuilder items={form.items} neighborhood={form.neighborhood} onChange={next => setForm({ ...form, ...next })} hideNeighborhood hideSummary />
+        </section>
 
-          <label className="order-field"><span>Endereço e observações</span><textarea rows={3} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Rua, número, complemento e qualquer observação" /></label>
+        <section className="pf-step">
+          <h2><b>3</b> Entrega</h2>
+          <label>
+            <span>Bairro</span>
+            <select value={form.neighborhood} onChange={e => { const t = orderTotals(items, e.target.value); setForm({ ...form, neighborhood: e.target.value, deliveryFee: t.fee, value: t.total }); }}>
+              <option value="">Escolha o bairro</option>
+              {DELIVERY_ZONES.map(zone => (
+                <optgroup key={zone.zone} label={`${zone.zone} · frete ${currency(zone.fee)}`}>
+                  {NEIGHBORHOODS.filter(n => n.zone === zone.zone).map(n => <option key={n.label} value={n.label}>{n.label}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <label><span>Endereço completo</span><textarea rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Rua, número, complemento" /></label>
+          <label><span>Restrições alimentares <em>(opcional)</em></span><textarea rows={2} value={form.dietary} onChange={e => setForm({ ...form, dietary: e.target.value })} placeholder="Ex.: sem glúten, alergia a camarão, vegetariano" /></label>
+        </section>
 
-          <label className="order-field"><span>Restrições alimentares</span><textarea rows={2} value={form.dietary} onChange={e => setForm({ ...form, dietary: e.target.value })} placeholder="Ex.: sem glúten, alergia a camarão, vegetariano. Se não tiver, deixe em branco." /></label>
+        {error && <div className="pf-error" role="alert">{error}</div>}
 
-          {error && <div className="public-form-error" role="alert">{error}</div>}
-
-          <div className="public-form-total">
-            <span>Total com frete</span>
+        <div className="pf-bar">
+          <div className="pf-bar-sum">
+            <small>{items.length ? `${totals.itemCount} ${totals.itemCount === 1 ? 'item' : 'itens'}` : 'Nenhum item'}{form.neighborhood ? ` · frete ${currency(totals.fee)}` : ''}</small>
             <b>{currency(totals.total)}</b>
           </div>
-          <button className="primary-button public-form-submit" disabled={sending}>{sending ? 'Enviando…' : 'Enviar pedido'}</button>
-        </form>
-      </div>
+          <button className="pf-send" disabled={sending}>{sending ? 'Enviando…' : 'Enviar pedido'}</button>
+        </div>
+      </form>
     </div>
   );
 }

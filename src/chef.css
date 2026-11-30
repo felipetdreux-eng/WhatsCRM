@@ -1,0 +1,15 @@
+/* Pipeline do chef: simples, 2 colunas iguais, cartão fácil de ler. */
+.pipeline-sum{margin:4px 0 0;font-size:15px;color:var(--muted,#5f6b78)}
+.pipeline-sum b{color:inherit;font-size:16px}
+.pipeline-sum span{opacity:.4;margin:0 4px}
+.pipeline-scroll{overflow:visible}
+.pipeline-board{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;min-width:0!important;width:100%}
+.pipeline-column{min-width:0!important;width:auto!important;max-width:none!important}
+.lead-card{display:grid;gap:8px;padding:16px!important}
+.lead-card .lead-heading strong{font-size:16px}
+.lead-card .lead-heading span{font-size:13px}
+.lead-card .item-lines{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.lead-card .lead-value{font-size:16px}
+.lead-card .lead-actions{display:grid;width:100%}
+.lead-card .lead-actions button{width:100%;min-height:44px;font-size:15px;font-weight:700;justify-content:center}
+@media (max-width:760px){.pipeline-board{grid-template-columns:1fr}}
