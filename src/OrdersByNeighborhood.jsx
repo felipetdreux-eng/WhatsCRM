@@ -75,6 +75,7 @@ export default function OrdersByNeighborhood({ leads, openLead, onMarkSent }) {
                     {cleanItems(lead.items).map(item => <li key={item.productId}>{item.qty}× {item.name}</li>)}
                   </ul>
                   {lead.notes && <small className="orders-address">{lead.notes}</small>}
+                  {lead.dietaryRestrictions && <small className="orders-diet">⚠ {lead.dietaryRestrictions}</small>}
                   <div className="orders-order-foot">
                     <small>{lead.phone}</small>
                     <a className="orders-send orders-wa" href={`https://wa.me/${whatsappPhone(lead.phone)}`} target="_blank" rel="noreferrer" onClick={event => event.stopPropagation()}><MessageCircle size={14} /> WhatsApp</a>

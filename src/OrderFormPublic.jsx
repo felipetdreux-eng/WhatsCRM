@@ -10,7 +10,7 @@ import './authflow.css';
 // Formulário público: o cliente abre o link, escolhe o que vai comprar e manda o pedido.
 // Não precisa de conta. O pedido cai direto no sistema do chef (status "Pedido").
 export default function OrderFormPublic({ workspaceId }) {
-  const [form, setForm] = useState({ name: '', phone: '', notes: '', items: [], neighborhood: '', deliveryFee: 0, value: 0 });
+  const [form, setForm] = useState({ name: '', phone: '', notes: '', dietary: '', items: [], neighborhood: '', deliveryFee: 0, value: 0 });
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
@@ -38,6 +38,7 @@ export default function OrderFormPublic({ workspaceId }) {
         p_value: totals.total,
         p_items: items,
         p_notes: form.notes.trim(),
+        p_dietary: form.dietary.trim(),
       });
       if (rpcError) throw rpcError;
       setDone(true);
@@ -56,7 +57,7 @@ export default function OrderFormPublic({ workspaceId }) {
           <div className="public-done-mark"><Check size={28} /></div>
           <h1>Pedido enviado!</h1>
           <p>Recebemos seu pedido. Em breve entramos em contato pelo WhatsApp pra confirmar.</p>
-          <button type="button" className="primary-button" onClick={() => { setForm({ name: '', phone: '', notes: '', items: [], neighborhood: '', deliveryFee: 0, value: 0 }); setDone(false); }}>Fazer outro pedido</button>
+          <button type="button" className="primary-button" onClick={() => { setForm({ name: '', phone: '', notes: '', dietary: '', items: [], neighborhood: '', deliveryFee: 0, value: 0 }); setDone(false); }}>Fazer outro pedido</button>
         </div>
       </div>
     );
@@ -80,6 +81,8 @@ export default function OrderFormPublic({ workspaceId }) {
           <OrderBuilder items={form.items} neighborhood={form.neighborhood} onChange={next => setForm({ ...form, ...next })} />
 
           <label className="order-field"><span>Endereço e observações</span><textarea rows={3} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Rua, número, complemento e qualquer observação" /></label>
+
+          <label className="order-field"><span>Restrições alimentares</span><textarea rows={2} value={form.dietary} onChange={e => setForm({ ...form, dietary: e.target.value })} placeholder="Ex.: sem glúten, alergia a camarão, vegetariano. Se não tiver, deixe em branco." /></label>
 
           {error && <div className="public-form-error" role="alert">{error}</div>}
 

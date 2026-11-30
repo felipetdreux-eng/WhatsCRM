@@ -30,7 +30,7 @@ const NAV_ITEMS = [
   ['Leads', UsersRound],
   ['Configurações', Settings],
 ];
-const EMPTY_FORM = { name: '', phone: '', notes: '', items: [], neighborhood: '', deliveryFee: 0, value: 0 };
+const EMPTY_FORM = { name: '', phone: '', notes: '', dietaryRestrictions: '', items: [], neighborhood: '', deliveryFee: 0, value: 0 };
 
 // Aceita pedidos salvos por versões anteriores: qualquer coisa que não seja "Enviado" volta a ser "Pedido".
 function migrateLead(raw) {
@@ -48,6 +48,7 @@ function migrateLead(raw) {
     status: sent ? STATUS_ENVIADO : STATUS_PEDIDO,
     origin: lead.origin || 'Outro',
     notes: lead.notes || '',
+    dietaryRestrictions: lead.dietaryRestrictions || '',
     items,
     neighborhood: lead.neighborhood || '',
     deliveryFee: items.length ? totals.fee : (Number(lead.deliveryFee) || 0),
@@ -88,6 +89,7 @@ function OrderForm({ initial, submitLabel, onSubmit, onCancel, children }) {
       <label><span>WhatsApp *</span><input required inputMode="tel" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="21999999999" /></label>
       <OrderBuilder items={form.items} neighborhood={form.neighborhood} onChange={order => setForm({ ...form, ...order })} />
       <label className="full"><span>Endereço e observações</span><textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Rua, número, complemento, ponto de referência..." /></label>
+      <label className="full"><span>Restrições alimentares</span><textarea rows={2} value={form.dietaryRestrictions || ''} onChange={e => setForm({ ...form, dietaryRestrictions: e.target.value })} placeholder="Ex.: sem glúten, alergia a camarão, vegetariano..." /></label>
       {error && <div className="auth-error full" role="alert">{error}</div>}
       <div className="modal-actions full">
         {children}
@@ -141,7 +143,7 @@ export default function App({ demoMode = false, demoAccount = null, demoLeads = 
   const filtered = useMemo(() => {
     const search = query.trim().toLowerCase();
     if (!search) return leads;
-    return leads.filter(lead => `${lead.name} ${lead.phone} ${lead.neighborhood} ${itemsSummary(lead.items)} ${lead.notes || ''}`.toLowerCase().includes(search));
+    return leads.filter(lead => `${lead.name} ${lead.phone} ${lead.neighborhood} ${itemsSummary(lead.items)} ${lead.notes || ''} ${lead.dietaryRestrictions || ''}`.toLowerCase().includes(search));
   }, [leads, query]);
 
   const buildLead = (form, base = {}) => {
@@ -154,6 +156,7 @@ export default function App({ demoMode = false, demoAccount = null, demoLeads = 
       name: form.name.trim(),
       phone: canonicalPhone(form.phone),
       notes: form.notes || '',
+      dietaryRestrictions: form.dietaryRestrictions || '',
       items,
       neighborhood: form.neighborhood,
       deliveryFee: totals.fee,
@@ -248,6 +251,7 @@ export default function App({ demoMode = false, demoAccount = null, demoLeads = 
                     <article className="lead-card" key={lead.id} onClick={() => setEditingId(lead.id)}>
                       <div className="lead-heading"><div><strong>{lead.name}</strong><span>{lead.neighborhood || 'Sem bairro'}</span></div></div>
                       <ul className="item-lines">{cleanItems(lead.items).map(item => <li key={item.productId}>{item.qty}× {item.name}</li>)}</ul>
+                      {lead.dietaryRestrictions && <small className="orders-diet">⚠ {lead.dietaryRestrictions}</small>}
                       <b className="lead-value">{currency(lead.value)}</b>
                       <div className="lead-actions">
                         {lead.status === STATUS_PEDIDO
@@ -287,7 +291,7 @@ export default function App({ demoMode = false, demoAccount = null, demoLeads = 
             <tbody>
               {leadRows.map(lead => (
                 <tr key={lead.id} onClick={() => setEditingId(lead.id)} style={{ cursor: 'pointer' }}>
-                  <td>{lead.name}</td><td>{lead.phone} <a href={`https://wa.me/${whatsappPhone(lead.phone)}`} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} aria-label="Abrir WhatsApp"><MessageCircle size={14} /></a></td><td><ul className="item-lines">{cleanItems(lead.items).map(item => <li key={item.productId}>{item.qty}× {item.name}</li>)}</ul></td><td>{lead.neighborhood}</td><td align="right" style={{ whiteSpace: 'nowrap' }}>{currency(lead.value)}</td><td><b style={{ color: lead.status === STATUS_ENVIADO ? '#0f9d63' : '#b45309' }}>{lead.status}</b></td>
+                  <td>{lead.name}</td><td>{lead.phone} <a href={`https://wa.me/${whatsappPhone(lead.phone)}`} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} aria-label="Abrir WhatsApp"><MessageCircle size={14} /></a></td><td><ul className="item-lines">{cleanItems(lead.items).map(item => <li key={item.productId}>{item.qty}× {item.name}</li>)}</ul>{lead.dietaryRestrictions && <small className="orders-diet">⚠ {lead.dietaryRestrictions}</small>}</td><td>{lead.neighborhood}</td><td align="right" style={{ whiteSpace: 'nowrap' }}>{currency(lead.value)}</td><td><b style={{ color: lead.status === STATUS_ENVIADO ? '#0f9d63' : '#b45309' }}>{lead.status}</b></td>
                   <td align="right">
                     {lead.status === STATUS_PEDIDO
                       ? <button type="button" className="whatsapp-button" onClick={e => { e.stopPropagation(); setStatus(lead.id, STATUS_ENVIADO); }}><CheckCircle2 size={16} /> Marcar como enviado</button>
@@ -350,7 +354,7 @@ export default function App({ demoMode = false, demoAccount = null, demoLeads = 
         <div className="modal-backdrop" onMouseDown={() => setEditingId(null)}>
           <section className="modal" role="dialog" aria-modal="true" aria-labelledby="edit-order-title" onMouseDown={e => e.stopPropagation()}>
             <div className="modal-header"><div><h2 id="edit-order-title">Pedido de {editingLead.name}</h2><p>{editingLead.status === STATUS_ENVIADO ? 'Já enviado' : 'Aguardando envio'}{editingLead.createdAt ? ` · criado em ${formatDate(editingLead.createdAt)}` : ''}</p></div><button type="button" className="icon-button" onClick={() => setEditingId(null)} aria-label="Fechar"><X size={20} /></button></div>
-            <OrderForm key={editingLead.id} initial={{ ...EMPTY_FORM, name: editingLead.name, phone: editingLead.phone, notes: editingLead.notes, items: editingLead.items, neighborhood: editingLead.neighborhood, deliveryFee: editingLead.deliveryFee, value: editingLead.value }} submitLabel="Salvar" onSubmit={saveOrder} onCancel={() => setEditingId(null)}>
+            <OrderForm key={editingLead.id} initial={{ ...EMPTY_FORM, name: editingLead.name, phone: editingLead.phone, notes: editingLead.notes, dietaryRestrictions: editingLead.dietaryRestrictions, items: editingLead.items, neighborhood: editingLead.neighborhood, deliveryFee: editingLead.deliveryFee, value: editingLead.value }} submitLabel="Salvar" onSubmit={saveOrder} onCancel={() => setEditingId(null)}>
               <button type="button" className="secondary-button" onClick={() => deleteOrder(editingLead)}><Trash2 size={16} /> Excluir</button>
               {editingLead.status === STATUS_PEDIDO
                 ? <button type="button" className="secondary-button" onClick={() => { setStatus(editingLead.id, STATUS_ENVIADO); setEditingId(null); }}><CheckCircle2 size={16} /> Marcar como enviado</button>
