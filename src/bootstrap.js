@@ -29,9 +29,13 @@ async function boot(sessionUser = null) {
   return bootPromise;
 }
 
-const isPublicDemo = new URLSearchParams(window.location.search).get('demo') === 'chef';
+const search = new URLSearchParams(window.location.search);
+const isPublicDemo = search.get('demo') === 'chef';
+const isPublicForm = Boolean(search.get('pedido'));
 
-if (isPublicDemo) {
+if (isPublicForm) {
+  import('./publicForm.jsx').catch(error => console.error('Fuply form boot failed:', error));
+} else if (isPublicDemo) {
   import('./main.jsx').catch(error => console.error('Fuply demo boot failed:', error));
 } else {
   boot().catch(bootError => console.error('Fuply initial boot failed:', bootError));

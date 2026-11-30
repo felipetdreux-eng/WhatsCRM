@@ -510,5 +510,7 @@ function AuthFlow() {
 }
 
 const host = document.getElementById('auth-root');
-const isPublicDemo = new URLSearchParams(window.location.search).get('demo') === 'chef';
-if (host && !isPublicDemo) createRoot(host).render(<AuthFlow />);
+const authSearch = new URLSearchParams(window.location.search);
+const isPublicDemo = authSearch.get('demo') === 'chef';
+const isPublicForm = Boolean(authSearch.get('pedido'));
+if (host && !isPublicDemo && !isPublicForm) createRoot(host).render(<AuthFlow />);

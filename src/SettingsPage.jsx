@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LogOut, Save } from 'lucide-react';
+import { Copy, LogOut, MessageCircle, Save } from 'lucide-react';
 import { updateProfileName } from './backendBridge';
 import './settings.css';
 
@@ -26,9 +26,27 @@ export default function SettingsPage({ account, onAccountChange, onLogout, demoM
     }
   };
 
+  const formLink = account?.activeWorkspaceId ? `${window.location.origin}/?pedido=${account.activeWorkspaceId}` : '';
+  const [copied, setCopied] = useState(false);
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(formLink); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* ignora */ }
+  };
+
   return (
     <main className="main-content settings-page">
       <header className="page-header"><div><h1>Configurações</h1><p>Sua conta.</p></div></header>
+
+      {formLink && (
+        <section className="detail-card" style={{ maxWidth: 480, display: 'grid', gap: 10, marginBottom: 16 }}>
+          <div><strong>Link de pedido do cliente</strong><p style={{ margin: '4px 0 0', color: '#5b6675', fontSize: 14 }}>Mande esse link pro cliente. Ele escolhe o que vai comprar e o pedido cai aqui sozinho.</p></div>
+          <div className="settings-link-box">{formLink}</div>
+          <div className="modal-actions">
+            <button type="button" className="secondary-button" onClick={copyLink}><Copy size={16} /> {copied ? 'Copiado!' : 'Copiar link'}</button>
+            <a className="primary-button" href={`https://wa.me/?text=${encodeURIComponent('Faça seu pedido aqui: ' + formLink)}`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}><MessageCircle size={16} /> Enviar no WhatsApp</a>
+          </div>
+        </section>
+      )}
+
       <form className="detail-card" onSubmit={save} style={{ maxWidth: 480, display: 'grid', gap: 12 }}>
         <label><span>Nome</span><input value={name} onChange={event => setName(event.target.value)} /></label>
         {account?.email && <label><span>E-mail</span><input value={account.email} disabled /></label>}
