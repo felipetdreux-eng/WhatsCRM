@@ -60,3 +60,27 @@
 .pf-page .order-row-info strong,.pf-page .order-qty b{color:#503121}
 .pf-page .order-products h4{color:#b96238}
 .pf-page .order-qty button{color:#b96238}
+/* carrinho */
+.pf-bar-sum{flex:1;min-width:0}
+.pf-cart-btn{position:relative;width:52px;height:52px;flex:none;border-radius:14px;border:1px solid #dcd1cc;background:#fff;color:#503121;display:grid;place-items:center;cursor:pointer;padding:0}
+.pf-cart-btn:disabled{opacity:.45;cursor:default}
+.pf-cart-btn span{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#b96238;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.pf-sheet-wrap{position:fixed;inset:0;z-index:50;background:rgba(80,49,33,.45);display:flex;align-items:flex-end;justify-content:center}
+.pf-sheet{width:100%;max-width:560px;max-height:85vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:14px;color:#503121}
+.pf-sheet-head{display:flex;justify-content:space-between;align-items:center}
+.pf-sheet-head h2{margin:0;font-size:18px}
+.pf-sheet-head button{border:0;background:#f1e1d0;color:#503121;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.pf-cart-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pf-cart-list li{display:grid;grid-template-columns:1fr auto;grid-template-areas:"info line" "qty line";gap:8px 12px;padding:12px;border:1px solid #dcd1cc;border-radius:12px}
+.pf-cart-info{grid-area:info;display:grid;gap:2px}
+.pf-cart-info strong{font-size:14.5px}
+.pf-cart-info small{font-size:12.5px;color:#736157}
+.pf-cart-qty{grid-area:qty;display:flex;align-items:center;gap:10px}
+.pf-cart-qty button{width:34px;height:34px;border-radius:50%;border:1px solid #dcd1cc;background:#fff;color:#b96238;display:grid;place-items:center;cursor:pointer;padding:0}
+.pf-cart-qty b{min-width:20px;text-align:center}
+.pf-cart-line{grid-area:line;align-self:center;font-weight:700;color:#b96238;font-size:15px}
+.pf-cart-sum{margin:0;display:grid;gap:6px;font-size:14px}
+.pf-cart-sum div{display:flex;justify-content:space-between;color:#736157}
+.pf-cart-sum dt,.pf-cart-sum dd{margin:0}
+.pf-cart-sum .total{color:#503121;font-weight:700;font-size:17px;border-top:1px solid #dcd1cc;padding-top:8px}
+.pf-sheet-ok{width:100%;justify-content:center}

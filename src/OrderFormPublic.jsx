@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { supabase } from './supabaseClient';
 import { DELIVERY_ZONES, NEIGHBORHOODS, cleanItems, orderTotals } from './chefData.js';
 import { currency, validBrazilPhone } from './domain.js';
@@ -16,9 +16,17 @@ export default function OrderFormPublic({ workspaceId }) {
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
 
   const items = cleanItems(form.items);
   const totals = orderTotals(items, form.neighborhood);
+
+  const setCartQty = (productId, qty) => {
+    const next = items.map(item => item.productId === productId ? { ...item, qty } : item).filter(item => item.qty > 0);
+    const t = orderTotals(next, form.neighborhood);
+    setForm({ ...form, items: next, deliveryFee: t.fee, value: t.total });
+    if (next.length === 0) setCartOpen(false);
+  };
 
   const submit = async event => {
     event.preventDefault();
@@ -105,7 +113,37 @@ export default function OrderFormPublic({ workspaceId }) {
 
         {error && <div className="pf-error" role="alert">{error}</div>}
 
+        {cartOpen && (
+          <div className="pf-sheet-wrap" onClick={() => setCartOpen(false)}>
+            <div className="pf-sheet" role="dialog" aria-label="Seu carrinho" onClick={e => e.stopPropagation()}>
+              <div className="pf-sheet-head"><h2>Seu carrinho</h2><button type="button" aria-label="Fechar" onClick={() => setCartOpen(false)}><X size={20} /></button></div>
+              <ul className="pf-cart-list">
+                {items.map(item => (
+                  <li key={item.productId}>
+                    <div className="pf-cart-info"><strong>{item.name}</strong><small>{currency(item.price)} cada</small></div>
+                    <div className="pf-cart-qty">
+                      <button type="button" aria-label={`Menos ${item.name}`} onClick={() => setCartQty(item.productId, item.qty - 1)}>{item.qty === 1 ? <Trash2 size={15} /> : <Minus size={15} />}</button>
+                      <b>{item.qty}</b>
+                      <button type="button" aria-label={`Mais ${item.name}`} onClick={() => setCartQty(item.productId, item.qty + 1)}><Plus size={15} /></button>
+                    </div>
+                    <span className="pf-cart-line">{currency(item.price * item.qty)}</span>
+                  </li>
+                ))}
+              </ul>
+              <dl className="pf-cart-sum">
+                <div><dt>Itens</dt><dd>{currency(totals.subtotal)}</dd></div>
+                <div><dt>Frete</dt><dd>{form.neighborhood ? currency(totals.fee) : 'escolha o bairro'}</dd></div>
+                <div className="total"><dt>Total</dt><dd>{currency(totals.total)}</dd></div>
+              </dl>
+              <button type="button" className="pf-send pf-sheet-ok" onClick={() => setCartOpen(false)}>Continuar</button>
+            </div>
+          </div>
+        )}
+
         <div className="pf-bar">
+          <button type="button" className="pf-cart-btn" aria-label="Abrir carrinho" disabled={!items.length} onClick={() => setCartOpen(true)}>
+            <ShoppingBag size={22} />{items.length > 0 && <span>{totals.itemCount}</span>}
+          </button>
           <div className="pf-bar-sum">
             <small>{items.length ? `${totals.itemCount} ${totals.itemCount === 1 ? 'item' : 'itens'}` : 'Nenhum item'}{form.neighborhood ? ` · frete ${currency(totals.fee)}` : ''}</small>
             <b>{currency(totals.total)}</b>
