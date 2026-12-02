@@ -97,3 +97,6 @@
 .pf-step .order-acc-head.open{border-bottom:1px solid #dcd1cc}
 .pf-step .order-acc-body{padding:10px}
 .pf-step .order-acc-body .order-row:last-child{margin-bottom:0}
+.pf-step .order-products{margin-top:18px}
+.pf-row{display:grid;grid-template-columns:110px 1fr;gap:12px}
+.pf-row label{min-width:0}

@@ -14,7 +14,7 @@ const normalize = text => String(text || '').normalize('NFD').replace(/[̀-ͯ]/g
 // Seletor de bairro e produtos. Devolve { items, neighborhood, deliveryFee, value } a cada mudança.
 export default function OrderBuilder({ items, neighborhood, onChange, hideNeighborhood = false, hideSummary = false, accordion = false }) {
   const [query, setQuery] = useState('');
-  const [openCats, setOpenCats] = useState(() => new Set(accordion ? ['Ceias completas'] : []));
+  const [openCats, setOpenCats] = useState(() => new Set());
   const toggleCat = category => setOpenCats(prev => { const next = new Set(prev); if (next.has(category)) next.delete(category); else next.add(category); return next; });
   const current = cleanItems(items);
   const qtyById = useMemo(() => new Map(current.map(item => [item.productId, item.qty])), [current]);

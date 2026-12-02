@@ -7,7 +7,7 @@ import OrderBuilder from './OrderBuilder.jsx';
 import './order.css';
 import './publicform.css';
 
-const EMPTY = { name: '', phone: '', notes: '', dietary: '', items: [], neighborhood: '', deliveryFee: 0, value: 0 };
+const EMPTY = { name: '', phone: '', street: '', number: '', complement: '', notes: '', dietary: '', items: [], neighborhood: '', deliveryFee: 0, value: 0 };
 
 // Formulário público: o cliente abre o link, escolhe o que vai comprar e manda o pedido.
 // Não precisa de conta. O pedido cai direto no sistema do chef (status "Pedido").
@@ -35,6 +35,8 @@ export default function OrderFormPublic({ workspaceId }) {
     if (form.name.trim().length < 2) return setError('Escreva seu nome.');
     if (!validBrazilPhone(form.phone)) return setError('Escreva um WhatsApp válido, com DDD.');
     if (items.length === 0) return setError('Escolha pelo menos um item do cardápio.');
+    if (form.street.trim().length < 2) return setError('Escreva a rua.');
+    if (!form.number.trim()) return setError('Escreva o número.');
     if (!form.neighborhood) return setError('Escolha seu bairro de entrega.');
 
     setSending(true);
@@ -47,7 +49,7 @@ export default function OrderFormPublic({ workspaceId }) {
         p_delivery_fee: totals.fee,
         p_value: totals.total,
         p_items: items,
-        p_notes: form.notes.trim(),
+        p_notes: [form.street.trim(), form.number.trim(), form.complement.trim()].filter(Boolean).join(', '),
         p_dietary: form.dietary.trim(),
       });
       if (rpcError) throw rpcError;
@@ -96,6 +98,12 @@ export default function OrderFormPublic({ workspaceId }) {
 
         <section className="pf-step">
           <h2><b>3</b> Entrega</h2>
+          <label><span>Rua</span><input autoComplete="address-line1" value={form.street} onChange={e => setForm({ ...form, street: e.target.value })} placeholder="Nome da rua" /></label>
+          <div className="pf-row">
+            <label><span>Número</span><input inputMode="numeric" value={form.number} onChange={e => setForm({ ...form, number: e.target.value })} placeholder="123" /></label>
+            <label><span>Complemento <em>(opcional)</em></span><input autoComplete="address-line2" value={form.complement} onChange={e => setForm({ ...form, complement: e.target.value })} placeholder="Apto, bloco" /></label>
+          </div>
+          <label><span>Restrições alimentares <em>(opcional)</em></span><textarea rows={2} value={form.dietary} onChange={e => setForm({ ...form, dietary: e.target.value })} placeholder="Ex.: sem glúten, alergia a camarão, vegetariano" /></label>
           <label>
             <span>Bairro</span>
             <select value={form.neighborhood} onChange={e => { const t = orderTotals(items, e.target.value); setForm({ ...form, neighborhood: e.target.value, deliveryFee: t.fee, value: t.total }); }}>
@@ -107,8 +115,6 @@ export default function OrderFormPublic({ workspaceId }) {
               ))}
             </select>
           </label>
-          <label><span>Endereço completo</span><textarea rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Rua, número, complemento" /></label>
-          <label><span>Restrições alimentares <em>(opcional)</em></span><textarea rows={2} value={form.dietary} onChange={e => setForm({ ...form, dietary: e.target.value })} placeholder="Ex.: sem glúten, alergia a camarão, vegetariano" /></label>
         </section>
 
         {error && <div className="pf-error" role="alert">{error}</div>}
