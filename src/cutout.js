@@ -60,15 +60,25 @@ export function cutoutImage(url, { step = 11, far = 95, max = 640, jar = false }
             }
           }
         }
-        // pote: a sombra projetada no chão fica fora da largura da tampa, então corta tudo fora dela
+        // pote: o rótulo creme some no fundo claro e a sombra do chão vem junto.
+        // O pote é simétrico em volta da tampa, então espelha o contorno da ESQUERDA (que é nítido).
         if (jar) {
+          const xmin = new Int32Array(h).fill(-1);
           let top = -1;
-          for (let p = 0; p < w * h && top < 0; p++) if (!bg[p]) top = Math.floor(p / w);
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              if (!bg[y * w + x]) {
+                xmin[y] = x;
+                break;
+              }
+            }
+            if (top < 0 && xmin[y] >= 0) top = y;
+          }
           if (top >= 0) {
             let lo = w;
             let hi = 0;
-            const span = h - top;
-            for (let y = top + Math.round(span * 0.12); y < top + Math.round(span * 0.55); y++) {
+            const lidRows = Math.max(3, Math.round((h - top) * 0.05));
+            for (let y = top; y < top + lidRows; y++) {
               for (let x = 0; x < w; x++) {
                 if (!bg[y * w + x]) {
                   if (x < lo) lo = x;
@@ -76,11 +86,14 @@ export function cutoutImage(url, { step = 11, far = 95, max = 640, jar = false }
                 }
               }
             }
-            const pad = Math.round((hi - lo) * 0.03);
+            const cx = (lo + hi) / 2;
+            let hwMax = 0;
+            for (let y = top; y < h; y++) if (xmin[y] >= 0) hwMax = Math.max(hwMax, cx - xmin[y]);
+            let bottom = top;
+            for (let y = top; y < h; y++) if (xmin[y] >= 0 && cx - xmin[y] >= hwMax * 0.7) bottom = y;
             for (let y = 0; y < h; y++) {
-              for (let x = 0; x < w; x++) {
-                if (x < lo - pad || x > hi + pad) bg[y * w + x] = 1;
-              }
+              const hw = y >= top && y <= bottom && xmin[y] >= 0 ? Math.max(0, cx - xmin[y]) : -1;
+              for (let x = 0; x < w; x++) bg[y * w + x] = hw >= 0 && Math.abs(x - cx) <= hw ? 0 : 1;
             }
           }
         }
@@ -109,7 +122,32 @@ export function cutoutImage(url, { step = 11, far = 95, max = 640, jar = false }
           px[p * 4 + 3] = a < 0.5 ? 0 : a > 0.95 ? 255 : Math.round(((a - 0.5) / 0.45) * 255);
         }
         ctx.putImageData(data, 0, 0);
-        resolve(canvas.toDataURL('image/png'));
+        // corta as margens transparentes para o pote ocupar o espaço todo
+        let x0 = w;
+        let y0 = h;
+        let x1 = 0;
+        let y1 = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (px[(y * w + x) * 4 + 3] > 20) {
+              if (x < x0) x0 = x;
+              if (x > x1) x1 = x;
+              if (y < y0) y0 = y;
+              if (y > y1) y1 = y;
+            }
+          }
+        }
+        if (x1 <= x0 || y1 <= y0) return resolve(canvas.toDataURL('image/png'));
+        const pad = 6;
+        const cx0 = Math.max(0, x0 - pad);
+        const cy0 = Math.max(0, y0 - pad);
+        const cw = Math.min(w, x1 + pad) - cx0;
+        const ch = Math.min(h, y1 + pad) - cy0;
+        const out = document.createElement('canvas');
+        out.width = cw;
+        out.height = ch;
+        out.getContext('2d').drawImage(canvas, cx0, cy0, cw, ch, 0, 0, cw, ch);
+        return resolve(out.toDataURL('image/png'));
       } catch (error) {
         reject(error);
       }
