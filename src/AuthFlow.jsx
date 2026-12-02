@@ -1,3 +1,4 @@
+import { resolvePublicWorkspace } from './publicFormConfig';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
@@ -512,5 +513,5 @@ function AuthFlow() {
 const host = document.getElementById('auth-root');
 const authSearch = new URLSearchParams(window.location.search);
 const isPublicDemo = authSearch.get('demo') === 'chef';
-const isPublicForm = Boolean(authSearch.get('pedido'));
+const isPublicForm = Boolean(resolvePublicWorkspace());
 if (host && !isPublicDemo && !isPublicForm) createRoot(host).render(<AuthFlow />);

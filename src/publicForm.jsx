@@ -1,9 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import OrderFormPublic from './OrderFormPublic.jsx';
+import { resolvePublicWorkspace } from './publicFormConfig';
 
 // Entrada do formulário público (?pedido=<workspace>). Sem login, sem hydrate.
-const workspaceId = new URLSearchParams(window.location.search).get('pedido');
+const workspaceId = resolvePublicWorkspace();
 const rootHost = document.getElementById('root');
 document.documentElement.dataset.theme = 'light';
 

@@ -1,5 +1,6 @@
 import { supabase } from './supabaseClient';
 import { getProfile, hydrateBackend, installSyncBridge } from './backendBridge';
+import { resolvePublicWorkspace } from './publicFormConfig';
 
 let bootPromise = null;
 let bootedUserId = null;
@@ -31,7 +32,7 @@ async function boot(sessionUser = null) {
 
 const search = new URLSearchParams(window.location.search);
 const isPublicDemo = search.get('demo') === 'chef';
-const isPublicForm = Boolean(search.get('pedido'));
+const isPublicForm = Boolean(resolvePublicWorkspace());
 
 if (isPublicForm) {
   import('./publicForm.jsx').catch(error => console.error('Fuply form boot failed:', error));
