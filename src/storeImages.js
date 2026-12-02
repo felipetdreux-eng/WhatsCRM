@@ -32,3 +32,12 @@ export const CATEGORY_PHOTOS = {
   'Molhos e kits': '/cat/kits.png',
   'Doces individuais': '/cat/sobremesas.png',
 };
+
+// Itens da loja que só aparecem no site novo (prévia). Mesmos preços da loja.
+export const EXTRA_PRODUCTS = [
+  { id: 'macarons-5', category: 'Doces individuais', name: 'Macarons Sortidos', option: '5 unidades', price: 35, note: '' },
+  { id: 'esfera-chocolate-belga', category: 'Doces individuais', name: 'Esfera de Chocolate Belga', option: 'individual', price: 28, note: '' },
+  { id: 'esfera-cupuacu-branco', category: 'Doces individuais', name: 'Esfera de Cupuaçu e Chocolate Branco', option: 'individual', price: 28, note: '' },
+  { id: 'fondant-belga-avelas', category: 'Doces individuais', name: 'Fondant de Chocolate Belga e Avelãs', option: 'individual', price: 35, note: '' },
+  { id: 'waffle-bruxelas', category: 'Doces individuais', name: 'Waffle de Bruxelas', option: 'individual', price: 25, note: '' },
+];

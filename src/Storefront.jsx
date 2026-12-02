@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { supabase } from './supabaseClient';
-import { DELIVERY_ZONES, NEIGHBORHOODS, PRODUCTS, PRODUCT_CATEGORIES, cleanItems, makeOrderItem, orderTotals } from './chefData.js';
+import { DELIVERY_ZONES, NEIGHBORHOODS, PRODUCTS as BASE_PRODUCTS, cleanItems, makeOrderItem, orderTotals } from './chefData.js';
 import { currency, validBrazilPhone } from './domain.js';
-import { CATEGORY_PHOTOS, PRODUCT_PHOTOS } from './storeImages.js';
+import { CATEGORY_PHOTOS, EXTRA_PRODUCTS, PRODUCT_PHOTOS } from './storeImages.js';
+
+const PRODUCTS = [...BASE_PRODUCTS, ...EXTRA_PRODUCTS];
+const PRODUCT_CATEGORIES = [...new Set(PRODUCTS.map(item => item.category))];
 import { cutoutImage } from './cutout.js';
 import './storefront.css';
 
