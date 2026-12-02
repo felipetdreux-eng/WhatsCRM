@@ -49,7 +49,7 @@ export default function OrderFormPublic({ workspaceId }) {
         p_delivery_fee: totals.fee,
         p_value: totals.total,
         p_items: items,
-        p_notes: [form.street.trim(), form.number.trim(), form.complement.trim()].filter(Boolean).join(', '),
+        p_notes: [[form.street.trim(), form.number.trim(), form.complement.trim()].filter(Boolean).join(', '), form.notes.trim() && `Obs: ${form.notes.trim()}`].filter(Boolean).join('\n'),
         p_dietary: form.dietary.trim(),
       });
       if (rpcError) throw rpcError;
@@ -104,6 +104,7 @@ export default function OrderFormPublic({ workspaceId }) {
             <label><span>Complemento <em>(opcional)</em></span><input autoComplete="address-line2" value={form.complement} onChange={e => setForm({ ...form, complement: e.target.value })} placeholder="Apto, bloco" /></label>
           </div>
           <label><span>Restrições alimentares <em>(opcional)</em></span><textarea rows={2} value={form.dietary} onChange={e => setForm({ ...form, dietary: e.target.value })} placeholder="Ex.: sem glúten, alergia a camarão, vegetariano" /></label>
+          <label><span>Observações <em>(opcional)</em></span><textarea rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Ex.: horário de entrega, portaria, ponto de referência" /></label>
           <label>
             <span>Bairro</span>
             <select value={form.neighborhood} onChange={e => { const t = orderTotals(items, e.target.value); setForm({ ...form, neighborhood: e.target.value, deliveryFee: t.fee, value: t.total }); }}>
