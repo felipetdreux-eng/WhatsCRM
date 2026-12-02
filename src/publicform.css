@@ -84,3 +84,16 @@
 .pf-cart-sum dt,.pf-cart-sum dd{margin:0}
 .pf-cart-sum .total{color:#503121;font-weight:700;font-size:17px;border-top:1px solid #dcd1cc;padding-top:8px}
 .pf-sheet-ok{width:100%;justify-content:center}
+/* acordeon de categorias */
+.pf-step .order-acc{border:1px solid #dcd1cc;border-radius:14px;overflow:hidden;margin-bottom:10px;background:#fff}
+.pf-step .order-acc-head{width:100%;display:flex;align-items:center;gap:12px;padding:0 14px 0 0;border:0;background:#fff;cursor:pointer;text-align:left;color:#503121;font-family:inherit;min-height:84px}
+.pf-step .order-acc-head img{width:96px;height:84px;object-fit:cover;flex:none;display:block}
+.pf-step .order-acc-title{display:grid;gap:2px;flex:1;min-width:0}
+.pf-step .order-acc-title strong{font-size:16px;font-weight:600}
+.pf-step .order-acc-title small{font-size:12.5px;color:#736157}
+.pf-step .order-acc-badge{min-width:24px;height:24px;border-radius:12px;background:#b96238;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 7px}
+.pf-step .order-acc-chevron{color:#736157;transition:transform .2s;flex:none}
+.pf-step .order-acc-head.open .order-acc-chevron{transform:rotate(180deg)}
+.pf-step .order-acc-head.open{border-bottom:1px solid #dcd1cc}
+.pf-step .order-acc-body{padding:10px}
+.pf-step .order-acc-body .order-row:last-child{margin-bottom:0}

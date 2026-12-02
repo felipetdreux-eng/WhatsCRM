@@ -91,7 +91,7 @@ export default function OrderFormPublic({ workspaceId }) {
 
         <section className="pf-step">
           <h2><b>2</b> Escolha os itens</h2>
-          <OrderBuilder items={form.items} neighborhood={form.neighborhood} onChange={next => setForm({ ...form, ...next })} hideNeighborhood hideSummary />
+          <OrderBuilder items={form.items} neighborhood={form.neighborhood} onChange={next => setForm({ ...form, ...next })} hideNeighborhood hideSummary accordion />
         </section>
 
         <section className="pf-step">
