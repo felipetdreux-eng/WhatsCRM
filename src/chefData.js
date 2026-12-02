@@ -96,6 +96,13 @@ export const PRODUCTS = [
   p('pinheiro-brownie', 'Chocolates', 'Pinheiro de Brownie', '500g', 199),
   p('arvore-felicidade', 'Chocolates', 'Árvore da Felicidade', '500g', 169),
 
+  // Doces individuais (loja Noni)
+  p('macarons-5', 'Doces individuais', 'Macarons Sortidos', '5 unidades', 35),
+  p('esfera-chocolate-belga', 'Doces individuais', 'Esfera de Chocolate Belga', 'individual', 28),
+  p('esfera-cupuacu-branco', 'Doces individuais', 'Esfera de Cupuaçu e Chocolate Branco', 'individual', 28),
+  p('fondant-belga-avelas', 'Doces individuais', 'Fondant de Chocolate Belga e Avelãs', 'individual', 35),
+  p('waffle-bruxelas', 'Doces individuais', 'Waffle de Bruxelas', 'individual', 25),
+
   // Molhos e kits (potes de 350ml)
   p('molho-curry', 'Molhos e kits', 'Molho Curry', '350ml', 59),
   p('molho-cogumelos', 'Molhos e kits', 'Molho Cogumelos', '350ml', 59),
