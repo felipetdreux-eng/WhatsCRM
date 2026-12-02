@@ -182,6 +182,83 @@ function Panel({ group, startId, qtyOf, onAdd, onSetQty, onClose }) {
   );
 }
 
+
+// Seção de rolagem: uma palavra gigante atrás, o pote flutuando na frente, troca ao rolar.
+const SHOW = [
+  { id: 'molho-curry', word: 'CURRY', bg: '#c4802a' },
+  { id: 'molho-cogumelos', word: 'COGUMELOS', bg: '#7a6676' },
+  { id: 'calda-caramelo-speculoos', word: 'CARAMELO', bg: '#a4552b' },
+  { id: 'molho-poivre', word: 'POIVRE', bg: '#66703f' },
+];
+
+function Scrolly({ onOpen, onAdd, qtyOf }) {
+  const ref = useRef(null);
+  const [state, setState] = useState({ idx: 0, t: 0 });
+  useEffect(() => {
+    let raf = 0;
+    const frame = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      const box = el.getBoundingClientRect();
+      const total = Math.max(1, box.height - window.innerHeight);
+      const p = Math.min(0.9999, Math.max(0, -box.top / total));
+      const f = p * SHOW.length;
+      setState(prev => {
+        const idx = Math.floor(f);
+        const t = f - idx;
+        return prev.idx === idx && Math.abs(prev.t - t) < 0.004 ? prev : { idx, t };
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    frame();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  const item = SHOW[state.idx];
+  const product = PRODUCTS.find(p => p.id === item.id);
+  const group = buildGroups().find(g => g.variants.some(v => v.id === item.id));
+  const qty = qtyOf(item.id);
+  return (
+    <section className="sf-scrolly" ref={ref} style={{ '--n': SHOW.length }}>
+      <div className="sf-scrolly-stage" style={{ background: item.bg }}>
+        {SHOW.map((s, i) => {
+          const d = i - state.idx;
+          const on = d === 0;
+          return (
+            <div key={s.id} className={`sf-s-slide ${on ? 'on' : d < 0 ? 'past' : 'next'}`} aria-hidden={!on}>
+              <div className="sf-s-word" style={{ transform: `translate3d(${on ? (state.t - 0.5) * -14 : d < 0 ? -30 : 30}vw,0,0)` }}>{s.word}</div>
+              <div
+                className="sf-s-jar"
+                style={{ transform: on ? `translate3d(0,${(0.5 - state.t) * 5}vh,0) rotate(${(state.t - 0.5) * 16}deg) scale(${1 + Math.sin(state.t * Math.PI) * 0.05})` : undefined }}
+              >
+                <Floating photo={PRODUCT_PHOTOS[s.id]} alt={product?.name || ''} big />
+              </div>
+            </div>
+          );
+        })}
+        <div className="sf-s-info">
+          <span className="sf-kicker light">{String(state.idx + 1).padStart(2, '0')} / {String(SHOW.length).padStart(2, '0')}</span>
+          <h2>{product?.name}</h2>
+          <div className="sf-s-row">
+            <b>{currency(product?.price || 0)}</b>
+            <button type="button" className="sf-s-add" onClick={() => product && onAdd(product)}>{qty > 0 ? `No carrinho (${qty}) · +1` : 'Adicionar'}</button>
+            <button type="button" className="sf-s-more" onClick={() => group && onOpen(group, item.id)}>Ver detalhes</button>
+          </div>
+        </div>
+        <div className="sf-s-dots" aria-hidden="true">{SHOW.map((s, i) => <i key={s.id} className={i === state.idx ? 'on' : ''} />)}</div>
+      </div>
+    </section>
+  );
+}
+
 export default function Storefront({ workspaceId }) {
   const groups = useMemo(buildGroups, []);
   const [items, setItems] = useState([]);
@@ -353,6 +430,8 @@ export default function Storefront({ workspaceId }) {
           ))}
         </div>
       </section>
+
+      <Scrolly onOpen={(g, id) => setOpen({ group: g, id })} onAdd={add} qtyOf={qtyOf} />
 
       <nav className="sf-cats" aria-label="Categorias">
         {CATEGORIES.map(cat => (

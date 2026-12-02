@@ -67,8 +67,8 @@ export function cutoutImage(url, { step = 11, far = 95, max = 640, jar = false }
           if (top >= 0) {
             let lo = w;
             let hi = 0;
-            const rows = Math.max(4, Math.round((h - top) * 0.2));
-            for (let y = top; y < Math.min(h, top + rows); y++) {
+            const span = h - top;
+            for (let y = top + Math.round(span * 0.12); y < top + Math.round(span * 0.55); y++) {
               for (let x = 0; x < w; x++) {
                 if (!bg[y * w + x]) {
                   if (x < lo) lo = x;
@@ -76,7 +76,7 @@ export function cutoutImage(url, { step = 11, far = 95, max = 640, jar = false }
                 }
               }
             }
-            const pad = Math.round((hi - lo) * 0.05);
+            const pad = Math.round((hi - lo) * 0.03);
             for (let y = 0; y < h; y++) {
               for (let x = 0; x < w; x++) {
                 if (x < lo - pad || x > hi + pad) bg[y * w + x] = 1;
@@ -106,7 +106,7 @@ export function cutoutImage(url, { step = 11, far = 95, max = 640, jar = false }
         }
         for (let p = 0; p < w * h; p++) {
           const a = soft[p];
-          px[p * 4 + 3] = a < 0.2 ? 0 : a > 0.8 ? 255 : Math.round(((a - 0.2) / 0.6) * 255);
+          px[p * 4 + 3] = a < 0.5 ? 0 : a > 0.95 ? 255 : Math.round(((a - 0.5) / 0.45) * 255);
         }
         ctx.putImageData(data, 0, 0);
         resolve(canvas.toDataURL('image/png'));
