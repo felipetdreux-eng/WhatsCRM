@@ -10,7 +10,10 @@ const DOMAIN_WORKSPACES = {
 // 1) ?pedido=<id> na URL (link compartilhável), ou
 // 2) o domínio próprio, que já cai no formulário certo.
 export function resolvePublicWorkspace() {
-  const fromQuery = new URLSearchParams(window.location.search).get('pedido');
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = params.get('pedido');
   if (fromQuery) return fromQuery;
+  // ?painel abre o sistema do chef (login) no próprio domínio, sem usar o link do Vercel.
+  if (params.has('painel')) return null;
   return DOMAIN_WORKSPACES[window.location.hostname] || null;
 }
