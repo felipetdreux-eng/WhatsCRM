@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import OrderFormPublic from './OrderFormPublic.jsx';
-import Storefront from './Storefront.jsx';
+const Storefront = lazy(() => import('./Storefront.jsx'));
 import { resolvePublicWorkspace } from './publicFormConfig';
 
 // Entrada do formulário público. Sem login, sem hydrate.
@@ -15,7 +15,7 @@ document.documentElement.dataset.theme = 'light';
 if (rootHost) {
   createRoot(rootHost).render(
     <React.StrictMode>
-      <Page workspaceId={workspaceId} />
+      <Suspense fallback={null}><Page workspaceId={workspaceId} /></Suspense>
     </React.StrictMode>,
   );
 }

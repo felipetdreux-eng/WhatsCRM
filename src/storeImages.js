@@ -2,20 +2,20 @@
 const B = 'https://acdn-us.mitiendanube.com/stores/008/113/995/products/';
 const img = file => `${B}${file}-640-0.webp`;
 
-// jar: pote com fundo liso, recortado no navegador. plate: prato/doce, vira cartão flutuante.
+// jar: pote recortado (fotos em alta do chef) com modelo 3D. plate: prato/doce, vira cartão flutuante.
 export const PRODUCT_PHOTOS = {
-  'molho-cogumelos': { src: img('cogus-catalogo2-e3d6de9731bc6d7ff117876068000901'), kind: 'jar' },
-  'molho-poivre': { src: img('poivre-catalogo2-bdb5b5706e49c8c72017876071042862'), kind: 'jar' },
-  'calda-chocolate-framboesas': { src: img('choco-catalogo2-b20acd5b18ea175b5317876097575185'), kind: 'jar' },
-  'molho-curry': { src: img('curry-catalogo2-d75fd200911783b05917876064428449'), kind: 'jar' },
-  'molho-agridoce': { src: img('agridoce-catalogo2-1c2e4d87433cccf95d17876075883654'), kind: 'jar' },
+  'molho-cogumelos': { src: '/jars/molho-cogumelos.webp', thumb: '/jars/molho-cogumelos-sm.webp', kind: 'jar' },
+  'molho-poivre': { src: '/jars/molho-poivre.webp', thumb: '/jars/molho-poivre-sm.webp', kind: 'jar' },
+  'calda-chocolate-framboesas': { src: '/jars/calda-chocolate-framboesas.webp', thumb: '/jars/calda-chocolate-framboesas-sm.webp', kind: 'jar' },
+  'molho-curry': { src: '/jars/molho-curry.webp', thumb: '/jars/molho-curry-sm.webp', kind: 'jar' },
+  'molho-agridoce': { src: '/jars/molho-agridoce.webp', thumb: '/jars/molho-agridoce-sm.webp', kind: 'jar' },
   'macarons-5': { src: img('rectangle-155-18796573bd8c329eeb17900054460421'), kind: 'plate' },
   'esfera-chocolate-belga': { src: img('whatsapp-image-2026-08-21-at-17-45-35-1-366f30679fd8e974e917873536901547'), kind: 'plate' },
   'esfera-cupuacu-branco': { src: img('whatsapp-image-2026-08-21-at-17-45-34-3b6574c86e330daa4a17873538402583'), kind: 'plate' },
-  'calda-caramelo-speculoos': { src: img('caramelo-catalogo2-20a9c80078ec47310317876096626751'), kind: 'jar' },
+  'calda-caramelo-speculoos': { src: '/jars/calda-caramelo-speculoos.webp', thumb: '/jars/calda-caramelo-speculoos-sm.webp', kind: 'jar' },
   'fondant-belga-avelas': { src: img('whatsapp-image-2026-08-21-at-20-02-19-b0205d526e2d2ab55f17873534035072'), kind: 'plate' },
-  'molho-mostarda-mel': { src: img('mostarda-catalogo-ab7e3d54b503e5934b17950301068214'), kind: 'jar' },
-  'molho-assados-natal': { src: img('natal-catalogo-a2cd2751d046a2aee617950292669999'), kind: 'jar' },
+  'molho-mostarda-mel': { src: '/jars/molho-mostarda-mel.webp', thumb: '/jars/molho-mostarda-mel-sm.webp', kind: 'jar' },
+  'molho-assados-natal': { src: '/jars/molho-assados-natal.webp', thumb: '/jars/molho-assados-natal-sm.webp', kind: 'jar' },
   'waffle-bruxelas': { src: img('loja-waffle-0d8bfea6b65743e0ab17876136333451'), kind: 'plate' },
 };
 
