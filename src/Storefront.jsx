@@ -192,8 +192,8 @@ export default function Storefront({ workspaceId }) {
     const ctx = gsap.context(() => {
       if (calm()) return;
       gsap.from('.mx-hero-txt > *', { y: 40, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.08 });
-      gsap.from('.mx-hero-jar', { y: 160, opacity: 0, rotation: i => [-16, 8, 18][i], duration: 1.4, ease: 'power3.out', stagger: 0.12, delay: 0.15 });
-      gsap.to('.mx-hero-jar', { yPercent: i => [-16, -30, -8][i], rotation: i => [-12, 4, 14][i], ease: 'none', scrollTrigger: { trigger: '.mx-hero', start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.from('.mx-hero-jar', { y: 160, opacity: 0, rotation: 0, duration: 1.4, ease: 'power3.out', stagger: 0.12, delay: 0.15 });
+      gsap.to('.mx-hero-jar', { yPercent: -16, rotation: 0, ease: 'none', scrollTrigger: { trigger: '.mx-hero', start: 'top top', end: 'bottom top', scrub: true } });
 
       // vitrine de molhos: cena fixa; troca palavra, pote e cor conforme rola
       const stage = root.querySelector('.mx-show');
@@ -289,7 +289,7 @@ export default function Storefront({ workspaceId }) {
 
   const showItem = SHOW[showIdx];
   const showProduct = PRODUCTS.find(p => p.id === showItem.id);
-  const heroJars = useMemo(() => ['molho-cogumelos', 'molho-curry', 'molho-agridoce'].map(id => PRODUCT_PHOTOS[id]), []);
+  const heroPhoto = '/hero-natal.png';
 
   if (done) {
     return (
@@ -327,7 +327,7 @@ export default function Storefront({ workspaceId }) {
           </div>
         </div>
         <div className="mx-hero-jars" aria-hidden="true">
-          {heroJars.map((p, i) => <img key={p.src} className={`mx-hero-jar h${i}`} src={p.src} alt="" />)}
+          <img className="mx-hero-jar h1" src={heroPhoto} alt="" />
         </div>
       </section>
 
