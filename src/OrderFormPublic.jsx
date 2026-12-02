@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, MessageCircle } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { supabase } from './supabaseClient';
 import { DELIVERY_ZONES, NEIGHBORHOODS, cleanItems, orderTotals } from './chefData.js';
 import { currency, validBrazilPhone } from './domain.js';
@@ -69,12 +69,10 @@ export default function OrderFormPublic({ workspaceId }) {
   return (
     <div className="pf-page">
       <form className="pf-card" onSubmit={submit} noValidate>
-        <header className="pf-head">
-          <span className="pf-logo"><MessageCircle size={20} strokeWidth={2.4} /></span>
-          <div>
-            <h1>Faça seu pedido</h1>
-            <p>Cardápio Noël &amp; Réveillon</p>
-          </div>
+        <header className="pf-brand">
+          <img src="/noni-logo.svg" alt="Noni · atelier gastronomique" />
+          <h1>Faça seu pedido</h1>
+          <p>Cardápio Noël &amp; Réveillon 26/27</p>
         </header>
 
         <section className="pf-step">
