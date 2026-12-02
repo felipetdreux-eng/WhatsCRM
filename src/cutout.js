@@ -91,8 +91,29 @@ export function cutoutImage(url, { step = 11, far = 95, max = 640, jar = false }
             for (let y = top; y < h; y++) if (xmin[y] >= 0) hwMax = Math.max(hwMax, cx - xmin[y]);
             let bottom = top;
             for (let y = top; y < h; y++) if (xmin[y] >= 0 && cx - xmin[y] >= hwMax * 0.7) bottom = y;
+            // corpo do pote: largura constante (mediana), assim linhas "vazadas" não abrem buracos
+            const wide = [];
+            let firstBody = -1;
+            let lastBody = -1;
+            for (let y = top; y <= bottom; y++) {
+              if (xmin[y] >= 0 && cx - xmin[y] >= hwMax * 0.85) {
+                wide.push(cx - xmin[y]);
+                if (firstBody < 0) firstBody = y;
+                lastBody = y;
+              }
+            }
+            wide.sort((p, q) => p - q);
+            const hwBody = wide.length ? wide[Math.floor(wide.length / 2)] : hwMax;
+            let prev = 0;
             for (let y = 0; y < h; y++) {
-              const hw = y >= top && y <= bottom && xmin[y] >= 0 ? Math.max(0, cx - xmin[y]) : -1;
+              let hw = -1;
+              if (y >= top && y <= bottom) {
+                if (y >= firstBody && y <= lastBody) hw = hwBody;
+                else {
+                  hw = xmin[y] >= 0 ? Math.min(hwBody, Math.max(0, cx - xmin[y])) : prev;
+                  prev = hw;
+                }
+              }
               for (let x = 0; x < w; x++) bg[y * w + x] = hw >= 0 && Math.abs(x - cx) <= hw ? 0 : 1;
             }
           }
