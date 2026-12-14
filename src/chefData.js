@@ -71,6 +71,7 @@ export const PRODUCTS = [
   p('bacalhau-eca-500', 'Principais', 'Bacalhau do Eça', '500g · serve 3', 299),
   p('bacalhau-eca-1kg', 'Principais', 'Bacalhau do Eça', '1kg · serve 6', 489),
   p('tender-caramelado', 'Principais', 'Tender Caramelado', '1,5kg · serve 8 a 10', 379),
+  p('peito-de-peru', 'Principais', 'Peito de Peru', '1,5kg · serve 8 a 10', 379),
   p('compota-extra', 'Principais', 'Compota extra (Tender Caramelado)', '300g', 39),
   p('rosbife-chef', 'Principais', 'Rosbife do Chef', '1kg · serve 6', 590),
   p('filet-wellington', 'Principais', 'Filet Wellington', '1,5kg · serve 4 a 6', 980),
