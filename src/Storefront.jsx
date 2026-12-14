@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { supabase } from './supabaseClient';
 import { DELIVERY_ZONES, NEIGHBORHOODS, PRODUCTS as BASE_PRODUCTS, cleanItems, makeOrderItem, orderTotals } from './chefData.js';
-import { currency, validBrazilPhone } from './domain.js';
+import { currency, maskBrazilPhone, validBrazilPhone } from './domain.js';
 import { CATEGORY_PHOTOS, EXTRA_PRODUCTS, PRODUCT_PHOTOS } from './storeImages.js';
 import './storefront.css';
 
@@ -409,10 +409,10 @@ export default function Storefront({ workspaceId }) {
             {checkout && (
               <div className="mx-form">
                 <label><span>Nome</span><input autoComplete="name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Seu nome completo" /></label>
-                <label><span>WhatsApp</span><input inputMode="tel" autoComplete="tel" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="(21) 99999-9999" /></label>
+                <label><span>WhatsApp</span><input inputMode="tel" autoComplete="tel" value={form.phone} onChange={e => setForm({ ...form, phone: maskBrazilPhone(e.target.value) })} placeholder="(21) 99999-9999" /></label>
                 <label><span>Rua</span><input autoComplete="address-line1" value={form.street} onChange={e => setForm({ ...form, street: e.target.value })} placeholder="Nome da rua" /></label>
                 <div className="mx-row">
-                  <label><span>Número</span><input inputMode="numeric" value={form.number} onChange={e => setForm({ ...form, number: e.target.value })} placeholder="123" /></label>
+                  <label><span>Número</span><input inputMode="numeric" value={form.number} onChange={e => setForm({ ...form, number: e.target.value.replace(/\D/g, '') })} placeholder="123" /></label>
                   <label><span>Complemento <em>(opcional)</em></span><input autoComplete="address-line2" value={form.complement} onChange={e => setForm({ ...form, complement: e.target.value })} placeholder="Apto, bloco" /></label>
                 </div>
                 <label><span>Restrições alimentares <em>(opcional)</em></span><textarea rows={2} value={form.dietary} onChange={e => setForm({ ...form, dietary: e.target.value })} placeholder="Ex.: sem glúten, alergia a camarão" /></label>

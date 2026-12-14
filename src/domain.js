@@ -49,3 +49,13 @@ export function isoOffset(days, hour = 12, baseDate = new Date()) {
   date.setHours(hour, 0, 0, 0);
   return date.toISOString();
 }
+
+// Máscara de WhatsApp enquanto digita: (21) 99999-9999. Só aceita números.
+export function maskBrazilPhone(value) {
+  const d = String(value || '').replace(/\D/g, '').slice(0, 11);
+  if (d.length === 0) return '';
+  if (d.length <= 2) return `(${d}`;
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
