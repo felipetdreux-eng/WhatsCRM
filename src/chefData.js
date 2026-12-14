@@ -3,20 +3,25 @@
 
 export const DELIVERY_ZONES = [
   {
-    zone: 'Centro',
-    fee: 15,
-    neighborhoods: ['Saúde', 'Gamboa', 'Santo Cristo', 'Caju', 'Centro', 'Lapa', 'Catumbi', 'Rio Comprido', 'Cidade Nova', 'Estácio', 'São Cristóvão', 'Mangueira', 'Benfica', 'Vasco da Gama', 'Santa Teresa', 'Paquetá'],
-  },
-  {
     zone: 'Zona Sul',
     fee: 15,
-    neighborhoods: ['Flamengo', 'Glória', 'Laranjeiras', 'Catete', 'Cosme Velho', 'Botafogo', 'Humaitá', 'Urca', 'Leme', 'Copacabana', 'Ipanema', 'Leblon', 'Lagoa', 'Jardim Botânico', 'Gávea', 'Vidigal', 'Rocinha'],
+    neighborhoods: ['Botafogo', 'Catete', 'Copacabana', 'Cosme Velho', 'Flamengo', 'Gávea', 'Glória', 'Humaitá', 'Ipanema', 'Jardim Botânico', 'Lagoa', 'Laranjeiras', 'Leblon', 'Leme', 'Rocinha', 'Urca', 'Vidigal'],
   },
   { zone: 'Barra da Tijuca', fee: 25, neighborhoods: ['Barra da Tijuca', 'São Conrado'] },
   {
+    zone: 'Zona Norte',
+    fee: 25,
+    neighborhoods: ['Alto da Tijuca', 'Andaraí', 'Tijuca', 'Vila Isabel'],
+  },
+  {
+    zone: 'Centro',
+    fee: 15,
+    neighborhoods: ['Benfica', 'Caju', 'Catumbi', 'Centro', 'Cidade Nova', 'Estácio', 'Gamboa', 'Lapa', 'Mangueira', 'Paquetá', 'Rio Comprido', 'Santa Teresa', 'Santo Cristo', 'São Cristóvão', 'Saúde', 'Vasco da Gama'],
+  },
+  {
     zone: 'Niterói',
     fee: 30,
-    neighborhoods: ['Centro', 'São Domingos', 'Gragoatá', 'Boa Viagem', 'Ingá', 'Icaraí'],
+    neighborhoods: ['Boa Viagem', 'Centro', 'Gragoatá', 'Icaraí', 'Ingá', 'São Domingos'],
   },
 ];
 
